@@ -58,10 +58,12 @@ fun EditSiswaScreen(
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    viewModel.updateSiswa()
-                    navigateBack()
+                    if (viewModel.updateSiswa()) {
+                        navigateBack()
+                    }
                 }
             },
+            pesanError = viewModel.pesanError,
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
@@ -75,6 +77,7 @@ fun EditSiswaBody(
     uiStateSiswa: UIStateSiswa,
     onSiswaValueChange: (DetailSiswa) -> Unit,
     onSaveClick: () -> Unit,
+    pesanError: String? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -88,6 +91,13 @@ fun EditSiswaBody(
             onValueChange = onSiswaValueChange,
             modifier = Modifier.fillMaxWidth()
         )
+        if (pesanError != null) {
+            Text(
+                text = pesanError,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         Button(
             onClick = onSaveClick,
             enabled = uiStateSiswa.isEntryValid,

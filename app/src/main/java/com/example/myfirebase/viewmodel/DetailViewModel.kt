@@ -22,6 +22,9 @@ class DetailViewModel(private val repositorySiswa: RepositorySiswa) : ViewModel(
     var detailUiState: DetailUiState by mutableStateOf(DetailUiState.Loading)
         private set
 
+    var pesanError by mutableStateOf<String?>(null)
+        private set
+
     fun getSiswa(id: Long) {
         viewModelScope.launch {
             detailUiState = DetailUiState.Loading
@@ -41,10 +44,16 @@ class DetailViewModel(private val repositorySiswa: RepositorySiswa) : ViewModel(
     }
 
     /* Fungsi untuk menghapus data siswa */
-    suspend fun deleteSiswa() {
+    suspend fun deleteSiswa(): Boolean {
         val state = detailUiState
-        if (state is DetailUiState.Success) {
+        if (state !is DetailUiState.Success) return false
+        return try {
             repositorySiswa.deleteDataSiswa(state.detailSiswa.toDataSiswa())
+            pesanError = null
+            true
+        } catch (e: Exception) {
+            pesanError = "Gagal menghapus data. Periksa koneksi atau aturan akses database."
+            false
         }
     }
 }

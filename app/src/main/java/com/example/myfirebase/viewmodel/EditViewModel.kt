@@ -16,6 +16,9 @@ class EditViewModel(private val repositorySiswa: RepositorySiswa) : ViewModel() 
     var uiStateSiswa by mutableStateOf(UIStateSiswa())
         private set
 
+    var pesanError by mutableStateOf<String?>(null)
+        private set
+
     /* Fungsi untuk memvalidasi input */
     private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
         return with(uiState) {
@@ -41,9 +44,15 @@ class EditViewModel(private val repositorySiswa: RepositorySiswa) : ViewModel() 
     }
 
     /* Fungsi untuk menyimpan hasil edit data siswa */
-    suspend fun updateSiswa() {
-        if (validasiInput()) {
+    suspend fun updateSiswa(): Boolean {
+        if (!validasiInput()) return false
+        return try {
             repositorySiswa.updateDataSiswa(uiStateSiswa.detailSiswa.toDataSiswa())
+            pesanError = null
+            true
+        } catch (e: Exception) {
+            pesanError = "Gagal menyimpan ke Firestore. Periksa koneksi atau aturan akses database."
+            false
         }
     }
 }

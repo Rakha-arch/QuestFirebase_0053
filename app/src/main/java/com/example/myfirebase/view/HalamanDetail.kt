@@ -61,8 +61,9 @@ fun DetailSiswaScreen(
                 TextButton(onClick = {
                     showDialog = false
                     coroutineScope.launch {
-                        viewModel.deleteSiswa()
-                        navigateBack()
+                        if (viewModel.deleteSiswa()) {
+                            navigateBack()
+                        }
                     }
                 }) {
                     Text(stringResource(R.string.yes))
@@ -92,6 +93,7 @@ fun DetailSiswaScreen(
             onEditClick = { navigateToItemEdit(idSiswa) },
             onDeleteClick = { showDialog = true },
             retryAction = { viewModel.getSiswa(idSiswa.toLong()) },
+            pesanError = viewModel.pesanError,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
@@ -105,6 +107,7 @@ fun DetailSiswaBody(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     retryAction: () -> Unit,
+    pesanError: String? = null,
     modifier: Modifier = Modifier
 ) {
     when (detailUiState) {
@@ -139,6 +142,13 @@ fun DetailSiswaBody(
                 value = detailUiState.detailSiswa.telpon
             )
             Spacer(Modifier.weight(1f))
+            if (pesanError != null) {
+                Text(
+                    text = pesanError,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             Button(
                 onClick = onEditClick,
                 shape = MaterialTheme.shapes.small,
