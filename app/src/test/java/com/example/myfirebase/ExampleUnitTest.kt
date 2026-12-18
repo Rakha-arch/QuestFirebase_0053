@@ -1,4 +1,4 @@
-package com.example.firebase
+package com.example.myfirebase
 
 import org.junit.Test
 
