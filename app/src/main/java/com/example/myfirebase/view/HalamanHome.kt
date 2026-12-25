@@ -107,7 +107,7 @@ fun HomeBody(
             )
 
             is StatusUiSiswa.Error -> ErrorScreen(
-                retryAction = retryAction,
+                retryAction,
                 modifier = modifier.fillMaxSize()
             )
         }
@@ -144,23 +144,15 @@ fun DaftarSiswa(
     onSiswaClick: (Siswa) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (itemSiswa.isEmpty()) {
-        Text(
-            text = stringResource(R.string.deskripsi_no_item),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = modifier.padding(dimensionResource(id = R.dimen.padding_large))
-        )
-    } else {
-        LazyColumn(modifier = modifier) {
-            items(items = itemSiswa, key = { it.id }) { person ->
-                ItemSiswa(
-                    siswa = person,
-                    modifier = Modifier
-                        .padding(dimensionResource(id = R.dimen.padding_small))
-                        // edit 2.7 Jadikan itemSiswa menjadi clickable()
-                        .clickable { onSiswaClick(person) }
-                )
-            }
+    LazyColumn(modifier = Modifier) {
+        items(items = itemSiswa, key = { it.id }) { person ->
+            ItemSiswa(
+                siswa = person,
+                modifier = Modifier
+                    .padding(dimensionResource(id = R.dimen.padding_small))
+                    // edit 2.7 Jadikan itemSiswa menjadi clickable()
+                    .clickable { onSiswaClick(person) }
+            )
         }
     }
 }
@@ -171,7 +163,7 @@ fun ItemSiswa(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
