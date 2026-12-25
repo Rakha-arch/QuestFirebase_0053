@@ -15,6 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +41,7 @@ import com.example.myfirebase.view.route.DestinasiDetail
 import com.example.myfirebase.viewmodel.DetailUiState
 import com.example.myfirebase.viewmodel.DetailViewModel
 import com.example.myfirebase.viewmodel.PenyediaViewModel
+import com.example.myfirebase.viewmodel.StatusUIDetail
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,67 +111,42 @@ fun DetailSiswaScreen(
 }
 
 @Composable
-fun DetailSiswaBody(
-    detailUiState: DetailUiState,
-    onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit,
-    retryAction: () -> Unit,
-    pesanError: String? = null,
+private fun BodyDetailDataSiswa(
+    statusUIDetail: StatusUIDetail,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    when (detailUiState) {
-        is DetailUiState.Loading -> Box(
-            modifier = modifier,
-            contentAlignment = Alignment.Center
-        ) {
-            loadingScreen()
-        }
-
-        is DetailUiState.Error -> ErrorScreen(
-            retryAction = retryAction,
-            modifier = modifier.fillMaxSize()
+    Column(
+        modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium)),
+        verticalArrangement = Arrangement.spacedBy(
+            dimensionResource(id = R.dimen.padding_medium)
         )
+    ) {
+        var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
+        when (statusUIDetail) {
+            is StatusUIDetail.Success -> DetailDataSiswa(
+                siswa = statusUIDetail.satusiswa,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        is DetailUiState.Success -> Column(
-            verticalArrangement = Arrangement.spacedBy(
-                dimensionResource(id = R.dimen.padding_medium)
-            ),
-            modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium))
+            else -> {}
+        }
+        OutlinedButton(
+            onClick = { deleteConfirmationRequired = true },
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            DetailItem(
-                label = stringResource(R.string.nama1),
-                value = detailUiState.detailSiswa.nama
+            Text(stringResource(R.string.delete))
+        }
+        if (deleteConfirmationRequired) {
+            DeleteConfirmationDialog(
+                onDeleteConfirm = {
+                    deleteConfirmationRequired = false
+                    onDelete()
+                },
+                onDeleteCancel = { deleteConfirmationRequired = false },
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_medium))
             )
-            DetailItem(
-                label = stringResource(R.string.alamat1),
-                value = detailUiState.detailSiswa.alamat
-            )
-            DetailItem(
-                label = stringResource(R.string.telpon1),
-                value = detailUiState.detailSiswa.telpon
-            )
-            Spacer(Modifier.weight(1f))
-            if (pesanError != null) {
-                Text(
-                    text = pesanError,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            Button(
-                onClick = onEditClick,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.update))
-            }
-            Button(
-                onClick = onDeleteClick,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.delete))
-            }
         }
     }
 }
