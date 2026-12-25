@@ -1,7 +1,6 @@
 package com.example.myfirebase.repositori
 
 import com.example.myfirebase.modeldata.Siswa
-import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
@@ -10,7 +9,7 @@ interface RepositorySiswa {
     suspend fun postDataSiswa(siswa: Siswa)
     suspend fun getSatuSiswa(id: Long): Siswa?
     suspend fun editSatuSiswa(id: Long, siswa: Siswa)
-    suspend fun deleteDataSiswa(siswa: Siswa)
+    suspend fun hapusSatuSiswa(id: Long)
 }
 
 class FirebaseRepositorySiswa : RepositorySiswa {
@@ -73,13 +72,9 @@ class FirebaseRepositorySiswa : RepositorySiswa {
         ).await()
     }
 
-    override suspend fun deleteDataSiswa(siswa: Siswa) {
-        cariDokumen(siswa).reference.delete().await()
-    }
-
-    private suspend fun cariDokumen(siswa: Siswa): DocumentSnapshot {
-        val hasil = collection.whereEqualTo("id", siswa.id).get().await().documents.firstOrNull()
-        if (hasil != null) return hasil
-        return collection.document(siswa.id.toString()).get().await()
+    override suspend fun hapusSatuSiswa(id: Long) {
+        val docQuery = collection.whereEqualTo("id", id).get().await()
+        val docId = docQuery.documents.firstOrNull()?.id ?: return
+        collection.document(docId).delete().await()
     }
 }
