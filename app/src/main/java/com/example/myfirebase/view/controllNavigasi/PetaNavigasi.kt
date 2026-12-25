@@ -53,22 +53,16 @@ fun HostNavigasi(
             )
         }
         composable(
-            route = DestinasiDetail.routeWithArgs,
-            arguments = listOf(
-                navArgument(DestinasiDetail.itemIdArg) { type = NavType.StringType }
-            )
-        ) { backStackEntry ->
-            val idSiswa = backStackEntry.arguments?.getInt(DestinasiDetail.itemIdArg) ?: 0
+            DestinasiDetail.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetail.itemIdArg) {
+                type = NavType.StringType
+            })
+        ) {
             DetailSiswaScreen(
-                idSiswa = idSiswa,
-                navigateBack = {
-                    navController.navigate(DestinasiHome.route) {
-                        popUpTo(DestinasiHome.route) { inclusive = true }
-                    }
-                },
-                navigateToItemEdit = {
+                navigateToEditItem = {
                     navController.navigate("${DestinasiEdit.route}/$it")
-                }
+                },
+                navigateBack = { navController.navigate(DestinasiHome.route) }
             )
         }
         composable(
