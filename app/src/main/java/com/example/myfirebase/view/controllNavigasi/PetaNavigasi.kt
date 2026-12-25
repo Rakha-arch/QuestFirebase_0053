@@ -55,7 +55,7 @@ fun HostNavigasi(
         composable(
             route = DestinasiDetail.routeWithArgs,
             arguments = listOf(
-                navArgument(DestinasiDetail.itemIdArg) { type = NavType.IntType }
+                navArgument(DestinasiDetail.itemIdArg) { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val idSiswa = backStackEntry.arguments?.getInt(DestinasiDetail.itemIdArg) ?: 0
@@ -74,7 +74,7 @@ fun HostNavigasi(
         composable(
             route = DestinasiEdit.routeWithArgs,
             arguments = listOf(
-                navArgument(DestinasiEdit.itemIdArg) { type = NavType.IntType }
+                navArgument(DestinasiEdit.itemIdArg) { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val idSiswa = backStackEntry.arguments?.getInt(DestinasiEdit.itemIdArg) ?: 0
