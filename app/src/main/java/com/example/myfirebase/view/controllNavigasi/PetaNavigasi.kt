@@ -20,9 +20,9 @@ import com.example.myfirebase.view.route.DestinasiHome
 @Composable
 fun DataSiswaApp(
     navController: NavHostController = rememberNavController(),
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
-    HostNavigasi(navController = navController, modifier = modifier)
+    HostNavigasi(navController = navController)
 }
 
 @Composable
@@ -33,23 +33,18 @@ fun HostNavigasi(
     NavHost(
         navController = navController,
         startDestination = DestinasiHome.route,
-        modifier = modifier
+        modifier = Modifier
     ) {
         composable(DestinasiHome.route) {
             HomeScreen(
                 navigateToItemEntry = { navController.navigate(DestinasiEntry.route) },
                 navigateToItemUpdate = {
                     navController.navigate("${DestinasiDetail.route}/$it")
-                }
-            )
+                })
         }
         composable(DestinasiEntry.route) {
             EntrySiswaScreen(
-                navigateBack = {
-                    navController.navigate(DestinasiHome.route) {
-                        popUpTo(DestinasiHome.route) { inclusive = true }
-                    }
-                }
+                navigateBack = { navController.navigate(DestinasiHome.route) }
             )
         }
         composable(
